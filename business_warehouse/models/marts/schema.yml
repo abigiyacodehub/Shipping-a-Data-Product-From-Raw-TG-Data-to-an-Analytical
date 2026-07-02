@@ -1,0 +1,52 @@
+version: 2
+
+models:
+  - name: dim_channels
+    columns:
+      - name: channel_key
+        tests: [unique, not_null]
+      - name: channel_username
+        tests:
+          - unique
+          - not_null
+          - accepted_values:
+              values: ["CheMed123", "lobelia4cosmetics", "tikvahethiopia"]
+
+  - name: dim_dates
+    columns:
+      - name: date_key
+        tests: [unique, not_null]
+      - name: message_date
+        tests: [unique, not_null]
+
+  - name: fct_messages
+    columns:
+      - name: message_key
+        tests: [unique, not_null]
+      - name: channel_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_channels')
+              field: channel_key
+      - name: date_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_dates')
+              field: date_key
+      - name: message_id
+        tests: [not_null]
+      - name: views
+        tests: [not_null]
+
+  - name: fct_image_detections
+    columns:
+      - name: image_detection_key
+        tests: [unique, not_null]
+      - name: detection_label
+        tests:
+          - accepted_values:
+              values: ["image_placeholder", "no_image"]
+      - name: confidence_score
+        tests: [not_null]

@@ -47,3 +47,16 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# Python / Data pipeline
+.env
+*.session
+__pycache__/
+*.py[cod]
+*.db
+images/
+target/
+logs/*.tmp
+.venv/
+venv/
+.pytest_cache/

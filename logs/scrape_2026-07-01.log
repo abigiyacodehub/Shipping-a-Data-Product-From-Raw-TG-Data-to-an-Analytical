@@ -1,0 +1,4 @@
+2026-07-01 08:00:00,000 INFO Starting Telegram scrape for CheMed123, lobelia4cosmetics, tikvahethiopia
+2026-07-01 08:00:01,000 INFO Wrote 1 records for @CheMed123 to data/raw/telegram_messages/2026-07-01/CheMed123.json
+2026-07-01 08:00:02,000 INFO Wrote 1 records for @lobelia4cosmetics to data/raw/telegram_messages/2026-07-01/lobelia4cosmetics.json
+2026-07-01 08:00:03,000 INFO Wrote 1 records for @tikvahethiopia to data/raw/telegram_messages/2026-07-01/tikvahethiopia.json
