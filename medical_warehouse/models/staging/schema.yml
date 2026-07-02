@@ -1,0 +1,40 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: "Raw data loaded from the Telegram scraping pipeline"
+    tables:
+      - name: telegram_messages
+        description: "Raw scraped messages from CheMed, Lobelia Cosmetics, and Tikvah Pharma channels"
+      - name: yolo_detections
+        description: "Raw YOLOv8 object detection results for scraped images"
+
+models:
+  - name: stg_telegram_messages
+    description: "Cleaned and type-cast Telegram messages — one row per message"
+    columns:
+      - name: message_id
+        description: "Telegram message ID (unique within a channel)"
+        tests:
+          - not_null
+      - name: channel_name
+        description: "Telegram channel username (@handle)"
+        tests:
+          - not_null
+      - name: message_timestamp
+        description: "UTC timestamp of the message, cast to TIMESTAMPTZ"
+      - name: message_text
+        description: "Full text content of the message (empty string if absent)"
+      - name: message_length
+        description: "Character count of message_text"
+      - name: has_media
+        description: "True if the message contains any media attachment"
+      - name: has_image
+        description: "True if a JPEG image was successfully downloaded"
+      - name: image_path
+        description: "Local filesystem path to the downloaded image"
+      - name: view_count
+        description: "Number of views (0 if unknown)"
+      - name: forward_count
+        description: "Number of forwards (0 if unknown)"
