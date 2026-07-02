@@ -1,0 +1,116 @@
+version: 2
+
+models:
+  - name: dim_channels
+    description: "One row per Telegram channel with type classification and aggregate engagement stats"
+    columns:
+      - name: channel_key
+        description: "Integer surrogate primary key"
+        tests:
+          - unique
+          - not_null
+      - name: channel_name
+        description: "Telegram @username (natural key)"
+        tests:
+          - unique
+          - not_null
+      - name: channel_title
+        description: "Human-readable display name of the channel"
+      - name: channel_type
+        description: "Business category: Pharmaceutical | Cosmetics | Medical | General"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["Pharmaceutical", "Cosmetics", "Medical", "General"]
+      - name: first_post_date
+        description: "Earliest message timestamp in this channel"
+      - name: last_post_date
+        description: "Most recent message timestamp in this channel"
+      - name: total_posts
+        description: "Total number of scraped messages"
+      - name: avg_views
+        description: "Average view count across all messages"
+
+  - name: dim_dates
+    description: "Full date dimension generated from the span of scraped messages"
+    columns:
+      - name: date_key
+        description: "YYYYMMDD integer surrogate key"
+        tests:
+          - unique
+          - not_null
+      - name: full_date
+        description: "Calendar date"
+        tests:
+          - unique
+          - not_null
+      - name: day_of_week
+        description: "0 = Sunday … 6 = Saturday"
+      - name: day_name
+        description: "Full English day name"
+      - name: week_of_year
+        description: "ISO week number"
+      - name: month
+        description: "Month as integer (1–12)"
+      - name: month_name
+        description: "Full English month name"
+      - name: quarter
+        description: "Quarter (1–4)"
+      - name: year
+        description: "Calendar year"
+      - name: is_weekend
+        description: "True for Saturday and Sunday"
+
+  - name: fct_messages
+    description: "Core fact table — one row per Telegram message, linked to channel and date dimensions"
+    columns:
+      - name: message_id
+        description: "Telegram message ID"
+        tests:
+          - not_null
+      - name: channel_key
+        description: "FK → dim_channels.channel_key"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_channels')
+              field: channel_key
+      - name: date_key
+        description: "FK → dim_dates.date_key"
+        tests:
+          - relationships:
+              to: ref('dim_dates')
+              field: date_key
+      - name: channel_name
+        description: "Denormalised channel username for convenience"
+      - name: message_text
+        description: "Full text of the Telegram message"
+      - name: message_length
+        description: "Character count of the message text"
+      - name: view_count
+        description: "Number of times the message was viewed"
+      - name: forward_count
+        description: "Number of times the message was forwarded"
+      - name: has_image
+        description: "True if a JPEG image was downloaded for this message"
+
+  - name: fct_image_detections
+    description: "YOLOv8 detection results joined to the message and dimension tables"
+    columns:
+      - name: message_id
+        description: "FK → fct_messages.message_id"
+        tests:
+          - not_null
+      - name: channel_key
+        description: "FK → dim_channels.channel_key"
+      - name: date_key
+        description: "FK → dim_dates.date_key"
+      - name: detected_class
+        description: "Top YOLO class label (e.g. bottle, person)"
+      - name: confidence_score
+        description: "Detection confidence in [0, 1]"
+      - name: image_category
+        description: "Business label: promotional | product_display | lifestyle | other"
+        tests:
+          - accepted_values:
+              values: ["promotional", "product_display", "lifestyle", "other"]
